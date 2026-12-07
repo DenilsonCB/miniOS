@@ -1,22 +1,37 @@
 #ifndef SEMAFORO_H
 #define SEMAFORO_H
 
-#include "../kernel/pantalla.h"
+#include "../kernel/klibc.h"
 
-// Definición básica de un Recurso protegido por un Semáforo (Mutex)
+/*
+ * semaforo.h - Primitivas de sincronizacion del nucleo: Semaforos Contadores y Mutex.
+ * Un semaforo inicializado con valor = 1 actua como Mutex (exclusion mutua binaria);
+ * con valor = N controla el acceso concurrente a N instancias o cupos disponibles.
+ */
+
+#define MAX_SEMAFOROS 6
+#define MAX_COLA_SEM  8
+
 typedef struct {
-    int id;               // Identificador del recurso (ej. 1 para Impresora, 2 para Disco)
-    int en_uso;           // 0 = Libre, 1 = Ocupado
-    int pid_dueno;        // ¿Qué proceso tiene el recurso actualmente?
-    int pid_esperando;    // ¿Qué proceso está bloqueado esperando este recurso?
+    int id;                        /* Identificador del semaforo */
+    char nombre[16];               /* Nombre descriptivo (ej. "mutex", "vacios") */
+    int valor;                     /* Contador S (>= 0 cupos libres, 0 = sin cupos) */
+    int pid_dueno;                 /* PID/TID que retiene el semaforo binario (-1 libre) */
+    int cola_espera[MAX_COLA_SEM]; /* Cola FIFO de procesos/hilos bloqueados */
+    int cantidad_espera;           /* Numero actual de elementos en la cola FIFO */
 } semaforo_t;
 
-// Funciones
-void semaforos_inicializar();
-int semaforo_adquirir(int recurso_id, int pid);
+void semaforos_inicializar(void);
+int  semaforo_configurar(int id, const char* nombre, int valor_inicial);
+int  semaforo_wait(int id, int pid);
+int  semaforo_signal(int id);
+int  semaforo_obtener_valor(int id);
+
+/* Alias compatibles para mutex binario */
+int  semaforo_adquirir(int recurso_id, int pid);
 void semaforo_liberar(int recurso_id);
 
-// Demostración interactiva
-void demostrar_deadlock();
+/* Puerta temporal mantenida hasta activar subsistemas/deadlocks.c */
+void demostrar_deadlock(void);
 
 #endif
