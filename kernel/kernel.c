@@ -7,58 +7,52 @@
 #include "../arquitectura/memoria.h"
 #include "../arquitectura/syscall.h"
 #include "../subsistemas/planificador.h"
+#include "../subsistemas/semaforo.h"
+#include "../subsistemas/threads.h"
+#include "../subsistemas/deadlocks.h"
 #include "../subsistemas/vfs.h"
 #include "../usuario/shell.h"
 
-// Punto de entrada principal del Kernel, invocado tras el bootstrap (boot.asm)
-void kernel_main() {
-    // Inicialización del controlador VGA
+/* Punto de entrada principal del Kernel en C, invocado desde boot/boot.asm */
+void kernel_main(void) {
+    /* 1. Driver de video VGA (0xB8000) y cursor hardware */
     pantalla_inicializar();
-    
-    // Configuración de la Global Descriptor Table (Segmentación de memoria)
+
+    /* 2. Segmentacion plana (GDT) y paginacion x86 + gestor PMM (16 MB) */
     inicializar_gdt();
-    
-    // Activar Paginación de Memoria Virtual
     inicializar_paginacion();
 
-    // Configuración de la Interrupt Descriptor Table (Manejo de interrupciones base)
+    /* 3. Vector de interrupciones (IDT), excepciones CPU, PIC 8259, PIT, Teclado e int 0x80 */
     inicializar_idt();
-    
-    // Reprogramacion del PIC 8259 y configuracion de IRQ0 (PIT), IRQ1 (Teclado) e int 0x80
     pic_remap();
     timer_inicializar(100);
     teclado_inicializar();
     syscall_inicializar();
-    
-    // Inicializar el subsistema de procesos (PCB y Planificador)
-    planificador_inicializar();
 
-    // Inicializar el Sistema de Archivos Virtual (RAMDisk)
+    /* 4. Subsistemas del SO: Procesos, Semaforos, Threads, Deadlocks y VFS */
+    planificador_inicializar();
+    semaforos_inicializar();
+    threads_inicializar();
+    inicializar_detector_deadlocks();
     vfs_inicializar();
 
-    // Habilitar interrupciones globalmente en la CPU
+    /* 5. Habilitar interrupciones hardware globalmente (IF = 1) */
     __asm__ __volatile__("sti");
 
-    // Título de bienvenida
     pantalla_cambiar_color(COLOR_AMARILLO, COLOR_NEGRO);
-    pantalla_imprimir("=== Bienvenido a miniOS ===\n\n");
-    
-    // Verificación de estado de los subsistemas base
-    pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
-    pantalla_imprimir("Cargando subsistemas...\n");
-    pantalla_imprimir("- Driver VGA [OK]\n");
-    pantalla_imprimir("- Memoria    [PAGINADA OK]\n");
-    pantalla_imprimir("- GDT        [OK]\n");
-    pantalla_imprimir("- IDT y PIC  [OK]\n");
-    pantalla_imprimir("- Reloj PIT  [100 Hz OK]\n");
-    pantalla_imprimir("- Teclado    [OK]\n");
-    pantalla_imprimir("- Syscalls   [int 0x80 OK]\n");
-    pantalla_imprimir("- Procesos   [OK]\n");
-    pantalla_imprimir("- VFS/Disco  [OK]\n");
-    
-    pantalla_cambiar_color(COLOR_VERDE_CLARO, COLOR_NEGRO);
-    pantalla_imprimir("\nEl Kernel se encuentra en ejecucion (Modo Protegido).\n");
+    pantalla_imprimir("=== miniOS v2.0 - Sistemas Operativos (EPIS - UNSA) ===\n\n");
 
-    // En lugar de un bucle infinito aburrido, transferimos el control a la Shell del usuario
+    pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
+    pantalla_imprimir("Subsistemas inicializados:\n");
+    pantalla_imprimir("  [OK] Boot/GDT/IDT  | [OK] Memoria PMM 16MB (CR3/CR0)\n");
+    pantalla_imprimir("  [OK] PIC/PIT 100Hz | [OK] E/S VGA + Teclado PS/2 RingBuffer\n");
+    pantalla_imprimir("  [OK] Syscalls 0x80 | [OK] Procesos (PCB) + Planificadores\n");
+    pantalla_imprimir("  [OK] Threads/Sync  | [OK] Deadlocks (RAG DFS + Banquero)\n");
+    pantalla_imprimir("  [OK] VFS RAMDisk   | Modo Protegido x86 (32-bits)\n");
+
+    pantalla_cambiar_color(COLOR_VERDE_CLARO, COLOR_NEGRO);
+    pantalla_imprimir("\nKernel listo. Escribe 'help' para ver el catalogo de comandos.\n");
+    pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
+
     iniciar_shell();
 }

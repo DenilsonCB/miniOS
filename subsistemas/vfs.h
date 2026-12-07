@@ -1,21 +1,20 @@
 #ifndef VFS_H
 #define VFS_H
 
-#include "../kernel/pantalla.h"
+#include "../kernel/klibc.h"
 
-// Inicializa el sistema de archivos virtual en memoria (RAMDisk)
-void vfs_inicializar();
+/*
+ * vfs.h - Sistema de Archivos Virtual (VFS) sobre RAMDisk con tabla de inodos.
+ * Almacena hasta 16 archivos en memoria volatil con metadatos (inodo, permisos,
+ * marca temporal en ticks del PIT y tamano en bytes).
+ */
 
-// Crea un archivo vacío con el nombre dado. Retorna 0 si tuvo éxito, -1 si falló.
-int vfs_crear_archivo(const char* nombre);
-
-// Escribe contenido en un archivo existente. Retorna 0 si tuvo éxito, -1 si no existe.
-int vfs_escribir_archivo(const char* nombre, const char* contenido);
-
-// Imprime el contenido de un archivo en la pantalla. Retorna 0 si tuvo éxito, -1 si no existe.
-int vfs_leer_archivo(const char* nombre);
-
-// Lista todos los archivos almacenados en el RAMDisk
-void vfs_listar_archivos();
+void vfs_inicializar(void);
+int  vfs_crear_archivo(const char* nombre);
+int  vfs_escribir_archivo(const char* nombre, const char* contenido);
+int  vfs_leer_archivo(const char* nombre);
+int  vfs_eliminar_archivo(const char* nombre);
+void vfs_listar_archivos(void);
+void vfs_estadisticas(void);
 
 #endif
