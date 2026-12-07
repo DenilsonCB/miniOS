@@ -4,85 +4,89 @@
 #include "../arquitectura/pic.h"
 #include "../arquitectura/idt.h"
 
-// Mapa básico de Scancodes (Set 1) de teclado en inglés para las letras y números principales
-// Un teclado real requiere mapas más complejos para shift, ctrl, etc.
-static const char kbdus[128] =
-{
-    0,  27, '1', '2', '3', '4', '5', '6', '7', '8', /* 9 */
-  '9', '0', '-', '=', '\b', /* Backspace */
-  '\t',         /* Tab */
-  'q', 'w', 'e', 'r',   /* 19 */
-  't', 'y', 'u', 'i', 'o', 'p', '[', ']', '\n', /* Enter key */
-    0,          /* 29   - Control */
-  'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', /* 39 */
- '\'', '`',   0,        /* Left shift */
- '\\', 'z', 'x', 'c', 'v', 'b', 'n',            /* 49 */
-  'm', ',', '.', '/',   0,              /* Right shift */
-  '*',
-    0,  /* Alt */
-  ' ',  /* Space bar */
-    0,  /* Caps lock */
-    0,  /* 59 - F1 key ... > */
-    0,   0,   0,   0,   0,   0,   0,   0,
-    0,  /* < ... F10 */
-    0,  /* 69 - Num lock*/
-    0,  /* Scroll Lock */
-    0,  /* Home key */
-    0,  /* Up Arrow */
-    0,  /* Page Up */
-  '-',
-    0,  /* Left Arrow */
-    0,
-    0,  /* Right Arrow */
-  '+',
-    0,  /* 79 - End key*/
-    0,  /* Down Arrow */
-    0,  /* Page Down */
-    0,  /* Insert Key */
-    0,  /* Delete Key */
-    0,   0,   0,
-    0,  /* F11 Key */
-    0,  /* F12 Key */
-    0, /* All other keys are undefined */
+#define TAM_BUFFER_TECLADO 64
+
+/* Scancodes Set 1 para Shift izquierdo/derecho (make y break) */
+#define SCANCODE_LSHIFT_DOWN 0x2A
+#define SCANCODE_RSHIFT_DOWN 0x36
+#define SCANCODE_LSHIFT_UP   0xAA
+#define SCANCODE_RSHIFT_UP   0xB6
+
+/* Tabla de scancodes Set 1 en modo normal (sin Shift) */
+static const char kbdus_normal[128] = {
+    0,  27, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '\b',
+    '\t', 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', '\n',
+    0, 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0,
+    '\\', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0, '*',
+    0, ' ', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, '-', 0, 0, 0, '+', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
-// Variable volátil para comunicar el ISR con el código principal
-static volatile char tecla_presionada = 0;
+/* Tabla de scancodes Set 1 con tecla Shift presionada (mayusculas y simbolos) */
+static const char kbdus_shift[128] = {
+    0,  27, '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', '\b',
+    '\t', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}', '\n',
+    0, 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ':', '"', '~', 0,
+    '|', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '<', '>', '?', 0, '*',
+    0, ' ', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, '-', 0, 0, 0, '+', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+};
 
-// Rutina de Servicio de Interrupción (ISR) para el Teclado
-void teclado_handler() {
+/* Buffer circular productor (ISR IRQ1) -> consumidor (Shell / Syscall) */
+static volatile char buffer_teclado[TAM_BUFFER_TECLADO];
+static volatile int idx_escritura = 0;
+static volatile int idx_lectura = 0;
+static volatile int shift_activo = 0;
+
+/* Rutina de Servicio de Interrupcion (ISR) invocada por isr.asm ante IRQ1 */
+void teclado_handler(void) {
     uint8_t scancode = inb(0x60);
 
-    // Si el bit más significativo está apagado, es "Key Pressed" (Make code)
-    if (!(scancode & 0x80)) {
-        char c = kbdus[scancode];
+    if (scancode == SCANCODE_LSHIFT_DOWN || scancode == SCANCODE_RSHIFT_DOWN) {
+        shift_activo = 1;
+    } else if (scancode == SCANCODE_LSHIFT_UP || scancode == SCANCODE_RSHIFT_UP) {
+        shift_activo = 0;
+    } else if (!(scancode & 0x80)) {
+        /* Bit 7 apagado = Make code (tecla presionada) */
+        char c = shift_activo ? kbdus_shift[scancode] : kbdus_normal[scancode];
         if (c != 0) {
-            tecla_presionada = c; // Guardamos la tecla en lugar de imprimirla
+            int siguiente = (idx_escritura + 1) % TAM_BUFFER_TECLADO;
+            /* Solo insertamos si el buffer circular no esta lleno */
+            if (siguiente != idx_lectura) {
+                buffer_teclado[idx_escritura] = c;
+                idx_escritura = siguiente;
+            }
         }
     }
 
-    // Informar al PIC que hemos procesado la interrupción
+    /* Confirmar fin de interrupcion (EOI) al PIC 8259 para habilitar la siguiente IRQ1 */
     pic_enviar_eoi(1);
 }
 
-// Función bloqueante que espera hasta que el usuario presione una tecla
-char teclado_obtener_tecla() {
-    while (tecla_presionada == 0) {
-        // Bucle de espera (Polling). En un OS avanzado usaríamos 'hlt' para dormir la CPU.
+int teclado_hay_tecla(void) {
+    return (idx_lectura != idx_escritura);
+}
+
+/* Lectura bloqueante con ahorro de CPU: duerme con HLT hasta la proxima interrupcion */
+char teclado_obtener_tecla(void) {
+    while (idx_lectura == idx_escritura) {
+        __asm__ __volatile__("sti; hlt");
     }
-    char c = tecla_presionada;
-    tecla_presionada = 0; // Limpiamos el buffer
+    char c = buffer_teclado[idx_lectura];
+    idx_lectura = (idx_lectura + 1) % TAM_BUFFER_TECLADO;
     return c;
 }
 
-// Inicialización
-// Enlaza la interrupción 33 a nuestro wrapper y reprograma el PIC
-extern void teclado_isr_wrapper(); // Referencia a isr.asm
+extern void teclado_isr_wrapper(void);
 
-void teclado_inicializar() {
-    // Reprogramar el PIC Maestro/Esclavo para mapear IRQ0-15 a Interrupciones 32-47
+void teclado_inicializar(void) {
+    idx_escritura = 0;
+    idx_lectura = 0;
+    shift_activo = 0;
+
+    /* Reprogramar PIC 8259 para mapear IRQ0-15 a vectores 32-47 */
     pic_remap();
 
-    // Configurar la IDT para la interrupción del teclado (IRQ1 -> Interrupción 33)
+    /* Registrar manejador de teclado en el vector 33 (IRQ1 remapeada por el PIC) */
     configurar_puerta_idt(33, (uint32_t)teclado_isr_wrapper, 0x08, 0x8E);
 }

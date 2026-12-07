@@ -1,10 +1,16 @@
 #ifndef PUERTOS_H
 #define PUERTOS_H
 
-#include "../kernel/pantalla.h" // Para usar uint8_t, uint16_t, etc.
+#include "../kernel/klibc.h"
 
-// Funciones para interactuar con los puertos de Entrada/Salida (I/O) del hardware
+/*
+ * puertos.h - Interfaz de E/S mapeada en puertos (Port-Mapped I/O, arquitectura x86).
+ * Permite leer y escribir registros de controladores hardware (PIC 8259, PIT 8254,
+ * teclado PS/2 y controlador CRT de video VGA).
+ */
+
 uint8_t inb(uint16_t puerto);
-void outb(uint16_t puerto, uint8_t dato);
+void    outb(uint16_t puerto, uint8_t dato);
+void    io_wait(void);
 
 #endif
