@@ -1,4 +1,5 @@
 #include "shell.h"
+#include "libsys.h"
 #include "../kernel/pantalla.h"
 #include "../kernel/teclado.h"
 #include "../subsistemas/planificador.h"
@@ -126,15 +127,15 @@ void iniciar_shell() {
 
     while (1) {
         pantalla_cambiar_color(COLOR_AZUL_CLARO, COLOR_NEGRO);
-        pantalla_imprimir("usuario@miniOS");
+        sys_write("usuario@miniOS");
         pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
-        pantalla_imprimir("> ");
+        sys_write("> ");
         
         posicion = 0;
 
-        // Bucle de lectura de línea
+        // Bucle de lectura de línea mediante syscall SYS_GETCHAR (int 0x80)
         while (1) {
-            char c = teclado_obtener_tecla();
+            char c = sys_getchar();
 
             if (c == '\n') { // Tecla Enter
                 buffer[posicion] = '\0'; // Finalizar la cadena

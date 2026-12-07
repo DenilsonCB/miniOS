@@ -5,10 +5,12 @@ global isr13_wrapper
 global isr14_wrapper
 global irq0_timer_wrapper
 global teclado_isr_wrapper
+global syscall_isr_wrapper
 
 extern isr_excepcion_handler
 extern timer_handler
 extern teclado_handler
+extern syscall_handler
 
 section .text
 
@@ -51,6 +53,16 @@ irq0_timer_wrapper:
 teclado_isr_wrapper:
     pushad
     call teclado_handler
+    popad
+    iretd
+
+; Interrupcion de software 0x80 (Vector 128): Llamadas al sistema (Syscalls)
+syscall_isr_wrapper:
+    pushad
+    push esp                ; puntero a registros_syscall_t en la pila
+    call syscall_handler
+    add esp, 4
+    mov [esp + 28], eax     ; preservar retorno EAX dentro del frame de pushad
     popad
     iretd
 

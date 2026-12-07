@@ -17,7 +17,7 @@ LDFLAGS = -m elf_i386 -z noexecstack -T boot/linker.ld -nostdlib
 .PHONY: all run clean
 
 # Archivos objeto a generar
-OBJS = boot.o gdt_flush.o isr_asm.o klibc.o gdt.o idt_flush.o idt.o isr.o puertos.o pic.o memoria.o timer.o teclado.o kernel.o pantalla.o planificador.o semaforo.o vfs.o shell.o
+OBJS = boot.o gdt_flush.o isr_asm.o klibc.o gdt.o idt_flush.o idt.o isr.o puertos.o pic.o memoria.o syscall.o timer.o teclado.o kernel.o pantalla.o planificador.o semaforo.o vfs.o libsys.o shell.o
 
 # Regla por defecto (la que se ejecuta al escribir "make")
 all: miniOS.bin
@@ -70,6 +70,9 @@ pic.o: arquitectura/pic.c
 memoria.o: arquitectura/memoria.c
 	$(CC) $(CFLAGS) -c arquitectura/memoria.c -o memoria.o
 
+syscall.o: arquitectura/syscall.c
+	$(CC) $(CFLAGS) -c arquitectura/syscall.c -o syscall.o
+
 teclado.o: kernel/teclado.c
 	$(CC) $(CFLAGS) -c kernel/teclado.c -o teclado.o
 
@@ -81,6 +84,9 @@ semaforo.o: subsistemas/semaforo.c
 
 vfs.o: subsistemas/vfs.c
 	$(CC) $(CFLAGS) -c subsistemas/vfs.c -o vfs.o
+
+libsys.o: usuario/libsys.c
+	$(CC) $(CFLAGS) -c usuario/libsys.c -o libsys.o
 
 shell.o: usuario/shell.c
 	$(CC) $(CFLAGS) -c usuario/shell.c -o shell.o
