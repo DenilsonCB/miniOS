@@ -17,7 +17,7 @@ LDFLAGS = -m elf_i386 -z noexecstack -T boot/linker.ld -nostdlib
 .PHONY: all run clean
 
 # Archivos objeto a generar
-OBJS = boot.o gdt_flush.o isr.o klibc.o gdt.o idt_flush.o idt.o puertos.o pic.o memoria.o teclado.o kernel.o pantalla.o planificador.o semaforo.o vfs.o shell.o
+OBJS = boot.o gdt_flush.o isr_asm.o klibc.o gdt.o idt_flush.o idt.o isr.o puertos.o pic.o memoria.o timer.o teclado.o kernel.o pantalla.o planificador.o semaforo.o vfs.o shell.o
 
 # Regla por defecto (la que se ejecuta al escribir "make")
 all: miniOS.bin
@@ -36,8 +36,8 @@ gdt_flush.o: arquitectura/gdt_flush.asm
 idt_flush.o: arquitectura/idt_flush.asm
 	$(ASM) $(ASMFLAGS) arquitectura/idt_flush.asm -o idt_flush.o
 
-isr.o: arquitectura/isr.asm
-	$(ASM) $(ASMFLAGS) arquitectura/isr.asm -o isr.o
+isr_asm.o: arquitectura/isr.asm
+	$(ASM) $(ASMFLAGS) arquitectura/isr.asm -o isr_asm.o
 
 # Reglas para C
 klibc.o: kernel/klibc.c kernel/klibc.h
@@ -54,6 +54,12 @@ gdt.o: arquitectura/gdt.c
 
 idt.o: arquitectura/idt.c
 	$(CC) $(CFLAGS) -c arquitectura/idt.c -o idt.o
+
+isr.o: arquitectura/isr.c
+	$(CC) $(CFLAGS) -c arquitectura/isr.c -o isr.o
+
+timer.o: kernel/timer.c
+	$(CC) $(CFLAGS) -c kernel/timer.c -o timer.o
 
 puertos.o: arquitectura/puertos.c
 	$(CC) $(CFLAGS) -c arquitectura/puertos.c -o puertos.o

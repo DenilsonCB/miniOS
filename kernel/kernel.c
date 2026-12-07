@@ -1,7 +1,9 @@
 #include "pantalla.h"
 #include "teclado.h"
+#include "timer.h"
 #include "../arquitectura/gdt.h"
 #include "../arquitectura/idt.h"
+#include "../arquitectura/pic.h"
 #include "../arquitectura/memoria.h"
 #include "../subsistemas/planificador.h"
 #include "../subsistemas/vfs.h"
@@ -21,7 +23,9 @@ void kernel_main() {
     // Configuración de la Interrupt Descriptor Table (Manejo de interrupciones base)
     inicializar_idt();
     
-    // Reprogramación del PIC y configuración del teclado
+    // Reprogramacion del PIC 8259 y configuracion de IRQ0 (PIT) e IRQ1 (Teclado)
+    pic_remap();
+    timer_inicializar(100);
     teclado_inicializar();
     
     // Inicializar el subsistema de procesos (PCB y Planificador)
@@ -44,6 +48,7 @@ void kernel_main() {
     pantalla_imprimir("- Memoria    [PAGINADA OK]\n");
     pantalla_imprimir("- GDT        [OK]\n");
     pantalla_imprimir("- IDT y PIC  [OK]\n");
+    pantalla_imprimir("- Reloj PIT  [100 Hz OK]\n");
     pantalla_imprimir("- Teclado    [OK]\n");
     pantalla_imprimir("- Procesos   [OK]\n");
     pantalla_imprimir("- VFS/Disco  [OK]\n");

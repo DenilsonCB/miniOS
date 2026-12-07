@@ -84,9 +84,6 @@ void teclado_inicializar(void) {
     idx_lectura = 0;
     shift_activo = 0;
 
-    /* Reprogramar PIC 8259 para mapear IRQ0-15 a vectores 32-47 */
-    pic_remap();
-
     /* Registrar manejador de teclado en el vector 33 (IRQ1 remapeada por el PIC) */
     configurar_puerta_idt(33, (uint32_t)teclado_isr_wrapper, 0x08, 0x8E);
 }

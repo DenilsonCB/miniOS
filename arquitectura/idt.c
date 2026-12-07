@@ -1,4 +1,5 @@
 #include "idt.h"
+#include "isr.h"
 
 // La tabla IDT oficial tiene 256 entradas (del 0 al 255)
 struct idt_entrada idt[256];
@@ -30,9 +31,11 @@ void inicializar_idt() {
     // Inicializar las 256 entradas a cero mediante kmemset
     kmemset(&idt, 0, sizeof(struct idt_entrada) * 256);
 
-    // Pendiente: Registrar las rutinas de servicio de interrupción (ISRs)
-    // Ejemplo: configurar_puerta_idt(33, (uint32_t)teclado_isr, 0x08, 0x8E);
+    // Registrar manejadores de excepciones criticas de CPU (vectores 0, 13 y 14)
+    configurar_puerta_idt(0,  (uint32_t)isr0_wrapper,  0x08, 0x8E);
+    configurar_puerta_idt(13, (uint32_t)isr13_wrapper, 0x08, 0x8E);
+    configurar_puerta_idt(14, (uint32_t)isr14_wrapper, 0x08, 0x8E);
 
-    // Cargar la IDT en el registro del procesador
+    // Cargar la IDT en el registro IDTR del procesador
     idt_flush((uint32_t)&idtp);
 }
