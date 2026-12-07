@@ -15,7 +15,7 @@ Proyecto Final del curso de **Sistemas Operativos** (VI Ciclo · Semestre 2026-B
 
 ## Descripción General
 
-`miniOS` es un sistema operativo educativo de 32 bits para arquitectura x86 desarrollado en **C estándar (*freestanding*)** y **Assembly (NASM)**, diseñado para ejecutarse sobre el emulador **QEMU**. Integra de manera verificable los nueve subsistemas estudiados en la asignatura, compilando sin advertencias bajo `-Wall -Wextra -Werror` y `-z noexecstack`.
+`miniOS` es un sistema operativo educativo de 32 bits para arquitectura x86 desarrollado en **C estándar (*freestanding*)** y **Assembly (NASM)**, enlazado a partir de **23 módulos objeto** (19 en C y 4 en NASM) para ejecutarse sobre el emulador **QEMU**. Opera como núcleo monolítico educativo en Anillo 0 con interfaz de llamadas al sistema vía `int 0x80` en la IDT, reloj hardware PIT a 100 Hz y trazas deterministas desde la Shell, compilando sin advertencias bajo `-Wall -Wextra -Werror` y `-z noexecstack`.
 
 ## Cumplimiento de los 9 Subsistemas Obligatorios
 
@@ -55,7 +55,7 @@ make
 make run
 ```
 
-## Catálogo de Comandos de la Shell
+## Catálogo de Comandos de la Shell (25 Comandos)
 
 - **Sistema y Syscalls:** `help`, `clear`, `info`, `uptime`, `syscall`
 - **Memoria y Paginación:** `mem`, `alloc <n>`, `free <marco>`, `v2p <hex>`

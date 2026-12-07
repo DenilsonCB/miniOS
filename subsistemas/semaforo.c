@@ -25,6 +25,9 @@ int semaforo_configurar(int id, const char* nombre, int valor_inicial) {
     tabla_semaforos[id].valor = valor_inicial;
     tabla_semaforos[id].pid_dueno = -1;
     tabla_semaforos[id].cantidad_espera = 0;
+    for (int j = 0; j < MAX_COLA_SEM; j++) {
+        tabla_semaforos[id].cola_espera[j] = -1;
+    }
     return 0;
 }
 
@@ -42,9 +45,10 @@ int semaforo_wait(int id, int pid) {
     }
 
     /* Sin cupos disponibles: encolar en espera FIFO y marcar PCB como BLOQUEADO */
-    if (s->cantidad_espera < MAX_COLA_SEM) {
-        s->cola_espera[s->cantidad_espera++] = pid;
+    if (s->cantidad_espera >= MAX_COLA_SEM) {
+        return -1; /* Cola llena: evitar bloquear sin posibilidad de wakeup */
     }
+    s->cola_espera[s->cantidad_espera++] = pid;
     proceso_cambiar_estado(pid, ESTADO_BLOQUEADO, id);
     return 0; /* Bloqueado */
 }

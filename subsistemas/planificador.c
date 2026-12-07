@@ -90,6 +90,29 @@ int matar_proceso(int pid) {
     return -1;
 }
 
+void liberar_proceso_temporal(int pid) {
+    if (pid <= 1) {
+        return; /* Proteger la Shell principal (PID 1) */
+    }
+    for (int i = 0; i < MAX_PROCESOS; i++) {
+        if (tabla_procesos[i].pid == pid) {
+            tabla_procesos[i].pid = 0;
+            tabla_procesos[i].nombre[0] = '\0';
+            tabla_procesos[i].estado = ESTADO_TERMINADO;
+            tabla_procesos[i].rafaga_total = 0U;
+            tabla_procesos[i].rafaga_restante = 0U;
+            tabla_procesos[i].tiempo_cpu = 0U;
+            tabla_procesos[i].tiempo_espera = 0U;
+            tabla_procesos[i].recurso_esperado = -1;
+            if (proceso_actual == i) {
+                proceso_actual = 0;
+                tabla_procesos[0].estado = ESTADO_EJECUTANDO;
+            }
+            return;
+        }
+    }
+}
+
 int proceso_cambiar_estado(int pid, estado_proceso_t nuevo_estado, int recurso_id) {
     pcb_t* p = proceso_obtener(pid);
     if (p == (pcb_t*)0) {
@@ -125,18 +148,18 @@ void listar_procesos(void) {
         pantalla_imprimir_col(p->nombre, 16);
         pantalla_imprimir_int_col(p->prioridad, 6);
 
-        /* Formato CPU/RAF (para procesos continuos como shell muestra CPU/inf) */
-        char col_cpu[12];
-        char tmp1[8], tmp2[8];
+        /* Formato CPU/RAF (buffers amplios para cualquier entero de 32 bits) */
+        char col_cpu[24];
+        char tmp1[16], tmp2[16];
         kitoa((int)p->tiempo_cpu, tmp1);
         int pos = 0;
-        for (int k = 0; tmp1[k] != '\0' && pos < 10; k++) col_cpu[pos++] = tmp1[k];
+        for (int k = 0; tmp1[k] != '\0' && pos < 21; k++) col_cpu[pos++] = tmp1[k];
         col_cpu[pos++] = '/';
         if (p->rafaga_total == 0U) {
             col_cpu[pos++] = '-';
         } else {
             kitoa((int)p->rafaga_total, tmp2);
-            for (int k = 0; tmp2[k] != '\0' && pos < 11; k++) col_cpu[pos++] = tmp2[k];
+            for (int k = 0; tmp2[k] != '\0' && pos < 23; k++) col_cpu[pos++] = tmp2[k];
         }
         col_cpu[pos] = '\0';
         pantalla_imprimir_col(col_cpu, 10);
@@ -204,6 +227,9 @@ int planificar_round_robin(uint32_t quantum) {
 
             if (p->rafaga_total > 0U && p->rafaga_restante == 0U) {
                 p->estado = ESTADO_TERMINADO;
+                /* Devolver control activo a la Shell principal al finalizar un proceso */
+                tabla_procesos[0].estado = ESTADO_EJECUTANDO;
+                proceso_actual = 0;
                 pantalla_cambiar_color(COLOR_CYAN_CLARO, COLOR_NEGRO);
                 pantalla_imprimir("[RR Q=");
                 pantalla_imprimir_int((int)quantum);

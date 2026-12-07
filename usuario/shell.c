@@ -41,7 +41,34 @@ static void mostrar_ayuda(void) {
     pantalla_imprimir("  VFS      : ls | touch <f> | write <f> <txt> | cat <f> | rm <f> | df\n");
 }
 
-static void procesar_comando(const char* comando) {
+/* Normaliza la linea: quita espacios iniciales/finales y colapsa espacios multiples */
+static void normalizar_espacios(const char* entrada, char* salida, int max_len) {
+    int i = 0;
+    int j = 0;
+    int previo_espacio = 1;
+
+    while (entrada[i] != '\0' && j < max_len - 1) {
+        char c = entrada[i++];
+        if (c == ' ' || c == '\t') {
+            if (!previo_espacio) {
+                salida[j++] = ' ';
+                previo_espacio = 1;
+            }
+        } else {
+            salida[j++] = c;
+            previo_espacio = 0;
+        }
+    }
+    if (j > 0 && salida[j - 1] == ' ') {
+        j--;
+    }
+    salida[j] = '\0';
+}
+
+static void procesar_comando(const char* entrada) {
+    char comando[256];
+    normalizar_espacios(entrada, comando, 256);
+
     if (comando[0] == '\0') {
         return;
     }

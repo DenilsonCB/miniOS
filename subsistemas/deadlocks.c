@@ -112,11 +112,14 @@ void deadlocks_demostrar_rag(int num_procesos) {
     pantalla_imprimir(" PROCESOS) ===\n");
     pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
 
-    /* Crear procesos reales en la tabla de PCBs para reflejar el bloqueo en 'ps' */
+    /* Crear procesos temporales en la tabla de PCBs para la demostracion */
     const char* nombres_p[3] = { "dl_procA", "dl_procB", "dl_procC" };
+    int creados_demo[3] = { 0, 0, 0 };
     for (int i = 0; i < num_procesos; i++) {
         int pid = crear_proceso_ext(nombres_p[i], 4, 2);
-        if (pid < 0) {
+        if (pid > 0) {
+            creados_demo[i] = 1;
+        } else {
             /* Si la tabla esta llena, reutilizamos IDs logicos para la prueba */
             pid = 50 + i;
         }
@@ -189,6 +192,14 @@ void deadlocks_demostrar_rag(int num_procesos) {
         pantalla_imprimir_int(pids_registrados[victima]);
         pantalla_imprimir(" -> Ciclo roto, procesos en LISTO.\n");
         pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
+    }
+
+    /* Liberar PCBs temporales de la demo para no llenar la tabla ni alterar sched */
+    for (int i = 0; i < num_procesos; i++) {
+        if (creados_demo[i]) {
+            liberar_proceso_temporal(pids_registrados[i]);
+        }
+        pids_registrados[i] = -1;
     }
 }
 

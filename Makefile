@@ -16,7 +16,10 @@ LDFLAGS = -m elf_i386 -z noexecstack -T boot/linker.ld -nostdlib
 
 .PHONY: all run clean
 
-# Archivos objeto a generar
+# Cabeceras compartidas (recompilacion automatica al modificar cualquier .h)
+HEADERS = $(wildcard arquitectura/*.h kernel/*.h subsistemas/*.h usuario/*.h)
+
+# Archivos objeto a generar (23 objetos: 19 en C y 4 en ensamblador NASM)
 OBJS = boot.o gdt_flush.o isr_asm.o klibc.o gdt.o idt_flush.o idt.o isr.o puertos.o pic.o memoria.o syscall.o timer.o teclado.o kernel.o pantalla.o planificador.o semaforo.o threads.o deadlocks.o vfs.o libsys.o shell.o
 
 # Regla por defecto (la que se ejecuta al escribir "make")
@@ -40,7 +43,7 @@ isr_asm.o: arquitectura/isr.asm
 	$(ASM) $(ASMFLAGS) arquitectura/isr.asm -o isr_asm.o
 
 # Reglas para C
-klibc.o: kernel/klibc.c kernel/klibc.h
+klibc.o: kernel/klibc.c $(HEADERS)
 	$(CC) $(CFLAGS) -c kernel/klibc.c -o klibc.o
 
 kernel.o: kernel/kernel.c

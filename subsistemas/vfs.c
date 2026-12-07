@@ -32,12 +32,18 @@ void vfs_inicializar(void) {
     vfs_escribir_archivo("readme.txt", "Bienvenido a miniOS. Escribe help para ver los comandos.");
 }
 
+static void vfs_normalizar_nombre(const char* origen, char* destino) {
+    kstrcpy(destino, origen, MAX_NOMBRE);
+}
+
 int vfs_crear_archivo(const char* nombre) {
-    if (nombre[0] == '\0') {
+    char nom[MAX_NOMBRE];
+    vfs_normalizar_nombre(nombre, nom);
+    if (nom[0] == '\0') {
         return -1;
     }
     for (int i = 0; i < MAX_ARCHIVOS; i++) {
-        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nombre) == 0) {
+        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nom) == 0) {
             return -1; /* Ya existe */
         }
     }
@@ -49,7 +55,7 @@ int vfs_crear_archivo(const char* nombre) {
             ramdisk[i].tick_creacion = timer_obtener_ticks();
             ramdisk[i].tamano = 0;
             ramdisk[i].contenido[0] = '\0';
-            kstrcpy(ramdisk[i].nombre, nombre, MAX_NOMBRE);
+            kstrcpy(ramdisk[i].nombre, nom, MAX_NOMBRE);
             return 0;
         }
     }
@@ -57,8 +63,10 @@ int vfs_crear_archivo(const char* nombre) {
 }
 
 int vfs_escribir_archivo(const char* nombre, const char* contenido) {
+    char nom[MAX_NOMBRE];
+    vfs_normalizar_nombre(nombre, nom);
     for (int i = 0; i < MAX_ARCHIVOS; i++) {
-        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nombre) == 0) {
+        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nom) == 0) {
             kstrcpy(ramdisk[i].contenido, contenido, MAX_CONTENIDO);
             ramdisk[i].tamano = kstrlen(ramdisk[i].contenido);
             return 0;
@@ -68,8 +76,10 @@ int vfs_escribir_archivo(const char* nombre, const char* contenido) {
 }
 
 int vfs_leer_archivo(const char* nombre) {
+    char nom[MAX_NOMBRE];
+    vfs_normalizar_nombre(nombre, nom);
     for (int i = 0; i < MAX_ARCHIVOS; i++) {
-        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nombre) == 0) {
+        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nom) == 0) {
             if (ramdisk[i].tamano == 0) {
                 pantalla_imprimir("(archivo vacio)\n");
             } else {
@@ -83,8 +93,10 @@ int vfs_leer_archivo(const char* nombre) {
 }
 
 int vfs_eliminar_archivo(const char* nombre) {
+    char nom[MAX_NOMBRE];
+    vfs_normalizar_nombre(nombre, nom);
     for (int i = 0; i < MAX_ARCHIVOS; i++) {
-        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nombre) == 0) {
+        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nom) == 0) {
             ramdisk[i].en_uso = 0;
             ramdisk[i].tamano = 0;
             ramdisk[i].contenido[0] = '\0';
