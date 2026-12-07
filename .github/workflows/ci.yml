@@ -1,0 +1,67 @@
+name: CI - Compilacion y Smoke Test QEMU
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-boot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obtener codigo fuente
+        uses: actions/checkout@v4
+
+      - name: Instalar toolchain x86 (GCC multilib, NASM, QEMU)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-multilib nasm qemu-system-x86 python3
+
+      - name: Compilar miniOS con -Wall -Wextra -Werror
+        run: |
+          make clean
+          make
+
+      - name: Ejecutar smoke test de arranque y PIT/Syscalls en QEMU
+        run: |
+          python3 - << 'EOF'
+          import subprocess, time, os
+
+          p = subprocess.Popen(
+              ["qemu-system-i386", "-kernel", "miniOS.bin", "-display", "none", "-monitor", "stdio", "-no-reboot"],
+              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+          )
+          time.sleep(1.2)
+          p.stdin.write('pmemsave 0xb8000 4000 "/tmp/vga_boot.bin"\n')
+          p.stdin.flush()
+          time.sleep(0.3)
+
+          for ch in "uptime":
+              p.stdin.write(f"sendkey {ch}\n")
+              p.stdin.flush()
+              time.sleep(0.04)
+          p.stdin.write("sendkey ret\n")
+          p.stdin.flush()
+          time.sleep(0.3)
+
+          p.stdin.write('pmemsave 0xb8000 4000 "/tmp/vga_up.bin"\n')
+          p.stdin.write("quit\n")
+          p.stdin.flush()
+          p.communicate(timeout=10)
+
+          def decode(path):
+              data = open(path, "rb").read()
+              return "\n".join(
+                  "".join(chr(data[(r * 80 + c) * 2]) if 32 <= data[(r * 80 + c) * 2] < 127 else " " for c in range(80)).rstrip()
+                  for r in range(25)
+              )
+
+          boot_txt = decode("/tmp/vga_boot.bin")
+          up_txt = decode("/tmp/vga_up.bin")
+          assert "miniOS v2.0" in boot_txt, f"Banner ausente:\n{boot_txt}"
+          assert "usuario@miniOS>" in boot_txt, f"Prompt ausente:\n{boot_txt}"
+          assert "ticks @ 100 Hz" in up_txt, f"PIT/Syscall uptime fallo:\n{up_txt}"
+          print("[OK] Smoke test QEMU superado.")
+          EOF
