@@ -31,7 +31,4 @@ int  semaforo_obtener_valor(int id);
 int  semaforo_adquirir(int recurso_id, int pid);
 void semaforo_liberar(int recurso_id);
 
-/* Puerta temporal mantenida hasta activar subsistemas/deadlocks.c */
-void demostrar_deadlock(void);
-
 #endif

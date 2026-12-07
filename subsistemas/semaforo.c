@@ -1,6 +1,5 @@
 #include "semaforo.h"
 #include "planificador.h"
-#include "../kernel/pantalla.h"
 
 static semaforo_t tabla_semaforos[MAX_SEMAFOROS];
 
@@ -86,8 +85,4 @@ int semaforo_adquirir(int recurso_id, int pid) {
 
 void semaforo_liberar(int recurso_id) {
     semaforo_signal(recurso_id);
-}
-
-void demostrar_deadlock(void) {
-    pantalla_imprimir("[Info] Modulo dedicado de deadlocks en preparacion (Commit 10).\n");
 }

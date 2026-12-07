@@ -4,6 +4,7 @@
 #include "../kernel/teclado.h"
 #include "../subsistemas/planificador.h"
 #include "../subsistemas/semaforo.h"
+#include "../subsistemas/deadlocks.h"
 #include "../subsistemas/vfs.h"
 
 // Lógica para evaluar el comando ingresado
@@ -60,7 +61,7 @@ static void procesar_comando(const char* comando) {
         simular_planificacion_round_robin();
     }
     else if (kstrcmp(comando, "deadlock") == 0) {
-        demostrar_deadlock();
+        deadlocks_demostrar_rag(3);
     }
     else if (kstrcmp(comando, "ls") == 0) {
         vfs_listar_archivos();
