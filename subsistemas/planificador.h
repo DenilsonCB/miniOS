@@ -1,30 +1,23 @@
 #ifndef PLANIFICADOR_H
 #define PLANIFICADOR_H
 
-#include "../kernel/pantalla.h" // Para usar los tipos uint32_t, etc.
+#include "pcb.h"
 
-// Estados posibles de un proceso en el ciclo de vida
-typedef enum {
-    ESTADO_NUEVO,
-    ESTADO_LISTO,
-    ESTADO_EJECUTANDO,
-    ESTADO_BLOQUEADO,
-    ESTADO_TERMINADO
-} estado_proceso_t;
+#define MAX_PROCESOS 12
 
-// Estructura del Bloque de Control de Procesos (PCB)
-// Esta es la "ficha" que el SO guarda por cada programa que se ejecuta.
-typedef struct {
-    int pid;                  // Process ID (Identificador único)
-    char nombre[16];          // Nombre del proceso (ej. "calculadora")
-    estado_proceso_t estado;  // Estado actual del proceso
-    uint32_t tiempo_cpu;      // Tiempo total simulado que ha usado la CPU
-} pcb_t;
+/* Gestion de tabla de procesos y ciclo de vida (PCB) */
+void   planificador_inicializar(void);
+int    crear_proceso(const char* nombre);
+int    crear_proceso_ext(const char* nombre, uint32_t rafaga, int prioridad);
+int    matar_proceso(int pid);
+int    proceso_cambiar_estado(int pid, estado_proceso_t nuevo_estado, int recurso_id);
+pcb_t* proceso_obtener(int pid);
+int    planificador_contar_activos(void);
+void   listar_procesos(void);
 
-// Funciones del subsistema de procesos
-void planificador_inicializar();
-int crear_proceso(const char* nombre);
-void listar_procesos();
-void simular_planificacion_round_robin();
+/* Algoritmos de planificacion de CPU */
+int    planificar_round_robin(uint32_t quantum);
+void   simular_planificacion_round_robin(void);
+void   comparar_algoritmos_planificacion(void);
 
 #endif

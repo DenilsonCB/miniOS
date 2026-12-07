@@ -36,15 +36,14 @@ uint32_t syscall_handler(registros_syscall_t* regs) {
 
         case SYS_PS:
             listar_procesos();
-            return 1;
+            return (uint32_t)planificador_contar_activos();
 
         case SYS_MEMINFO:
             memoria_mostrar_estado();
             return memoria_marcos_libres();
 
         case SYS_YIELD:
-            simular_planificacion_round_robin();
-            return 1;
+            return (uint32_t)planificar_round_robin(2U);
 
         default:
             return 0xFFFFFFFFU;
