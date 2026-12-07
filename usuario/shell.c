@@ -53,7 +53,7 @@ static void procesar_comando(const char* comando) {
     } else if (kstrcmp(comando, "info") == 0) {
         pantalla_cambiar_color(COLOR_CYAN_CLARO, COLOR_NEGRO);
         pantalla_imprimir("miniOS v2.0 - Proyecto Final de Sistemas Operativos (UNSA 2026-B)\n");
-        pantalla_imprimir("Arquitectura: x86 32-bits | Multiboot | Paginacion 16MB | PIT 100Hz | int 0x80\n");
+        pantalla_imprimir("Arq: x86 32-bits | Multiboot | PMM 16MB | PIT 100Hz | Syscalls 0x80\n");
         pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
     } else if (kstrcmp(comando, "uptime") == 0) {
         uint32_t ticks = sys_uptime_ticks();

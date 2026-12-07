@@ -165,7 +165,7 @@ void deadlocks_demostrar_rag(int num_procesos) {
         pantalla_imprimir_int(pids_registrados[ciclo_nodos[0]]);
         pantalla_imprimir("\n");
         pantalla_cambiar_color(COLOR_AMARILLO, COLOR_NEGRO);
-        pantalla_imprimir("Condiciones de Coffman: Exclusion Mutua + Retencion/Espera + No Apropiacion + Espera Circular\n");
+        pantalla_imprimir("Coffman (4/4): Excl. Mutua + Retencion/Espera + No Apropiacion + Ciclo\n");
 
         /* Fase 4: Recuperacion por expropiacion controlada del recurso de cierre */
         int victima = ciclo_nodos[ciclo_len - 1];
@@ -187,7 +187,7 @@ void deadlocks_demostrar_rag(int num_procesos) {
         pantalla_imprimir_int(r_expropiado);
         pantalla_imprimir(" de P");
         pantalla_imprimir_int(pids_registrados[victima]);
-        pantalla_imprimir(" -> Ciclo roto, procesos devueltos a LISTO.\n");
+        pantalla_imprimir(" -> Ciclo roto, procesos en LISTO.\n");
         pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
     }
 }

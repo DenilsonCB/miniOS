@@ -127,7 +127,7 @@ void threads_demo_condicion_carrera(int usar_mutex) {
             pantalla_imprimir_int(iter);
             pantalla_imprimir(": A lock->");
             pantalla_imprimir_int(reg_a);
-            pantalla_imprimir(b_entro ? " | B entro" : " | B bloqueo(wait)->desperto->");
+            pantalla_imprimir(b_entro ? " | B entro" : " | B wait->wake->");
             pantalla_imprimir_int(reg_b);
             pantalla_imprimir(" [Atomico]\n");
         }
@@ -135,12 +135,12 @@ void threads_demo_condicion_carrera(int usar_mutex) {
 
     if (contador_compartido == 6) {
         pantalla_cambiar_color(COLOR_VERDE_CLARO, COLOR_NEGRO);
-        pantalla_imprimir("Resultado final: contador = 6 / 6 (CONSISTENTE CON MUTEX)\n");
+        pantalla_imprimir("Resultado: contador = 6 / 6 (CONSISTENTE CON MUTEX)\n");
     } else {
         pantalla_cambiar_color(COLOR_ROJO_CLARO, COLOR_NEGRO);
-        pantalla_imprimir("Resultado final: contador = ");
+        pantalla_imprimir("Resultado: contador = ");
         pantalla_imprimir_int(contador_compartido);
-        pantalla_imprimir(" / 6 (INCONSISTENTE: 3 actualizaciones perdidas)\n");
+        pantalla_imprimir(" / 6 (INCONSISTENTE: 3 Lost Updates)\n");
     }
     pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
 }
