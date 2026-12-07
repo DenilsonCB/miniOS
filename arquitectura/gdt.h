@@ -14,7 +14,7 @@ struct gdt_entrada {
     uint8_t  base_superior;   // Parte alta de la dirección de inicio
 } __attribute__((packed));
 
-// Estructura del "Puntero mágico" que le pasaremos a la CPU
+// Descriptor de registro GDTR de 48 bits (limite de 16 bits + base lineal de 32 bits)
 struct gdt_puntero {
     uint16_t limite; // Tamaño total de nuestra tabla GDT
     uint32_t base;   // Dirección en RAM donde empieza nuestra tabla

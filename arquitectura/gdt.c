@@ -24,7 +24,7 @@ void configurar_puerta_gdt(int indice, uint32_t base, uint32_t limite, uint8_t a
 }
 
 void inicializar_gdt() {
-    // 1. Configurar el puntero mágico (tamaño de tabla - 1, y dirección)
+    // 1. Configurar el descriptor GDTR de 48 bits (tamano de tabla - 1 y direccion base)
     gp.limite = (sizeof(struct gdt_entrada) * 3) - 1;
     gp.base = (uint32_t)&gdt;
 

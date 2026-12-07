@@ -15,29 +15,6 @@ typedef struct {
 // El RAMDisk: un arreglo estático que simula el almacenamiento en disco
 static archivo_t ramdisk[MAX_ARCHIVOS];
 
-// Función auxiliar para comparar cadenas (duplicada para independencia del módulo)
-static int vfs_comparar(const char* a, const char* b) {
-    while (*a && (*a == *b)) { a++; b++; }
-    return *(const unsigned char*)a - *(const unsigned char*)b;
-}
-
-// Función auxiliar para copiar cadenas
-static void vfs_copiar(char* destino, const char* origen, int max) {
-    int i = 0;
-    while (origen[i] != '\0' && i < max - 1) {
-        destino[i] = origen[i];
-        i++;
-    }
-    destino[i] = '\0';
-}
-
-// Función auxiliar para obtener la longitud de una cadena
-static int vfs_longitud(const char* s) {
-    int len = 0;
-    while (s[len] != '\0') len++;
-    return len;
-}
-
 void vfs_inicializar() {
     for (int i = 0; i < MAX_ARCHIVOS; i++) {
         ramdisk[i].en_uso = 0;
@@ -52,7 +29,7 @@ void vfs_inicializar() {
 int vfs_crear_archivo(const char* nombre) {
     // Verificar si ya existe un archivo con ese nombre
     for (int i = 0; i < MAX_ARCHIVOS; i++) {
-        if (ramdisk[i].en_uso && vfs_comparar(ramdisk[i].nombre, nombre) == 0) {
+        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nombre) == 0) {
             return -1; // Ya existe
         }
     }
@@ -63,7 +40,7 @@ int vfs_crear_archivo(const char* nombre) {
             ramdisk[i].en_uso = 1;
             ramdisk[i].tamano = 0;
             ramdisk[i].contenido[0] = '\0';
-            vfs_copiar(ramdisk[i].nombre, nombre, MAX_NOMBRE);
+            kstrcpy(ramdisk[i].nombre, nombre, MAX_NOMBRE);
             return 0;
         }
     }
@@ -72,9 +49,9 @@ int vfs_crear_archivo(const char* nombre) {
 
 int vfs_escribir_archivo(const char* nombre, const char* contenido) {
     for (int i = 0; i < MAX_ARCHIVOS; i++) {
-        if (ramdisk[i].en_uso && vfs_comparar(ramdisk[i].nombre, nombre) == 0) {
-            vfs_copiar(ramdisk[i].contenido, contenido, MAX_CONTENIDO);
-            ramdisk[i].tamano = vfs_longitud(ramdisk[i].contenido);
+        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nombre) == 0) {
+            kstrcpy(ramdisk[i].contenido, contenido, MAX_CONTENIDO);
+            ramdisk[i].tamano = kstrlen(ramdisk[i].contenido);
             return 0;
         }
     }
@@ -83,7 +60,7 @@ int vfs_escribir_archivo(const char* nombre, const char* contenido) {
 
 int vfs_leer_archivo(const char* nombre) {
     for (int i = 0; i < MAX_ARCHIVOS; i++) {
-        if (ramdisk[i].en_uso && vfs_comparar(ramdisk[i].nombre, nombre) == 0) {
+        if (ramdisk[i].en_uso && kstrcmp(ramdisk[i].nombre, nombre) == 0) {
             if (ramdisk[i].tamano == 0) {
                 pantalla_imprimir("(archivo vacio)\n");
             } else {
@@ -107,27 +84,12 @@ void vfs_listar_archivos() {
             pantalla_imprimir(ramdisk[i].nombre);
 
             // Calcular espacios para alinear columnas
-            int espacios = 22 - vfs_longitud(ramdisk[i].nombre);
+            int espacios = 22 - kstrlen(ramdisk[i].nombre);
             for (int s = 0; s < espacios; s++) pantalla_imprimir(" ");
 
-            // Convertir tamaño a texto
-            char tam_str[8];
-            int tam = ramdisk[i].tamano;
-            int pos = 0;
-            if (tam == 0) {
-                tam_str[pos++] = '0';
-            } else {
-                char temp[4];
-                int tpos = 0;
-                while (tam > 0 && tpos < 3) {
-                    temp[tpos++] = (tam % 10) + '0';
-                    tam /= 10;
-                }
-                for (int j = tpos - 1; j >= 0; j--) {
-                    tam_str[pos++] = temp[j];
-                }
-            }
-            tam_str[pos] = '\0';
+            // Convertir tamaño a texto mediante kitoa
+            char tam_str[12];
+            kitoa(ramdisk[i].tamano, tam_str);
             pantalla_imprimir(tam_str);
             pantalla_imprimir(" bytes\n");
             total++;

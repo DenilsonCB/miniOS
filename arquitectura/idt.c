@@ -27,11 +27,8 @@ void inicializar_idt() {
     idtp.limite = (sizeof(struct idt_entrada) * 256) - 1;
     idtp.base = (uint32_t)&idt;
 
-    // Inicializar las 256 entradas a cero
-    uint8_t *idt_memoria = (uint8_t*)&idt;
-    for (unsigned int i = 0; i < sizeof(struct idt_entrada) * 256; i++) {
-        idt_memoria[i] = 0;
-    }
+    // Inicializar las 256 entradas a cero mediante kmemset
+    kmemset(&idt, 0, sizeof(struct idt_entrada) * 256);
 
     // Pendiente: Registrar las rutinas de servicio de interrupción (ISRs)
     // Ejemplo: configurar_puerta_idt(33, (uint32_t)teclado_isr, 0x08, 0x8E);

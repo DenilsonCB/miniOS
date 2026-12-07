@@ -5,24 +5,6 @@
 #include "../subsistemas/semaforo.h"
 #include "../subsistemas/vfs.h"
 
-// Implementación manual de comparación de cadenas (ya que no tenemos string.h)
-static int comparar_cadenas(const char* str1, const char* str2) {
-    while (*str1 && (*str1 == *str2)) {
-        str1++;
-        str2++;
-    }
-    return *(const unsigned char*)str1 - *(const unsigned char*)str2;
-}
-
-// Compara solo los primeros 'n' caracteres de dos cadenas
-static int comparar_n(const char* str1, const char* str2, int n) {
-    for (int i = 0; i < n; i++) {
-        if (str1[i] != str2[i]) return 1;
-        if (str1[i] == '\0') return 0;
-    }
-    return 0;
-}
-
 // Lógica para evaluar el comando ingresado
 static void procesar_comando(const char* comando) {
     // Comando vacío (solo presionó Enter)
@@ -30,7 +12,7 @@ static void procesar_comando(const char* comando) {
         return;
     }
     
-    if (comparar_cadenas(comando, "help") == 0) {
+    if (kstrcmp(comando, "help") == 0) {
         pantalla_imprimir("Comandos disponibles:\n");
         pantalla_imprimir("  help     - Muestra esta lista de comandos\n");
         pantalla_imprimir("  clear    - Limpia la pantalla\n");
@@ -45,16 +27,16 @@ static void procesar_comando(const char* comando) {
         pantalla_imprimir("  cat X    - Lee el contenido del archivo X\n");
         pantalla_imprimir("  write X contenido - Escribe en el archivo X\n");
     } 
-    else if (comparar_cadenas(comando, "clear") == 0) {
+    else if (kstrcmp(comando, "clear") == 0) {
         pantalla_limpiar();
     }
-    else if (comparar_cadenas(comando, "info") == 0) {
+    else if (kstrcmp(comando, "info") == 0) {
         pantalla_cambiar_color(COLOR_CYAN_CLARO, COLOR_NEGRO);
         pantalla_imprimir("miniOS v1.0 - Proyecto de Sistemas Operativos\n");
         pantalla_imprimir("Desarrollado en C y Assembly (x86)\n");
         pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
     }
-    else if (comparar_cadenas(comando, "mem") == 0) {
+    else if (kstrcmp(comando, "mem") == 0) {
         pantalla_cambiar_color(COLOR_VERDE_CLARO, COLOR_NEGRO);
         pantalla_imprimir("Estado de la Memoria:\n");
         pantalla_imprimir("- Unidad MMU: Activada\n");
@@ -62,10 +44,10 @@ static void procesar_comando(const char* comando) {
         pantalla_imprimir("- Paginas de 4 KB (1024 entradas en uso)\n");
         pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
     }
-    else if (comparar_cadenas(comando, "ps") == 0) {
+    else if (kstrcmp(comando, "ps") == 0) {
         listar_procesos();
     }
-    else if (comparar_cadenas(comando, "run") == 0) {
+    else if (kstrcmp(comando, "run") == 0) {
         int nuevo_pid = crear_proceso("programa");
         if (nuevo_pid != -1) {
             pantalla_imprimir("Proceso creado con exito.\n");
@@ -73,16 +55,16 @@ static void procesar_comando(const char* comando) {
             pantalla_imprimir("Error: Limite de procesos alcanzado.\n");
         }
     }
-    else if (comparar_cadenas(comando, "rr") == 0) {
+    else if (kstrcmp(comando, "rr") == 0) {
         simular_planificacion_round_robin();
     }
-    else if (comparar_cadenas(comando, "deadlock") == 0) {
+    else if (kstrcmp(comando, "deadlock") == 0) {
         demostrar_deadlock();
     }
-    else if (comparar_cadenas(comando, "ls") == 0) {
+    else if (kstrcmp(comando, "ls") == 0) {
         vfs_listar_archivos();
     }
-    else if (comparar_n(comando, "touch ", 6) == 0 && comando[6] != '\0') {
+    else if (kstrncmp(comando, "touch ", 6) == 0 && comando[6] != '\0') {
         // Extraer el nombre del archivo (todo después de "touch ")
         const char* nombre = &comando[6];
         if (vfs_crear_archivo(nombre) == 0) {
@@ -93,7 +75,7 @@ static void procesar_comando(const char* comando) {
             pantalla_imprimir("Error: El archivo ya existe o el disco esta lleno.\n");
         }
     }
-    else if (comparar_n(comando, "cat ", 4) == 0 && comando[4] != '\0') {
+    else if (kstrncmp(comando, "cat ", 4) == 0 && comando[4] != '\0') {
         const char* nombre = &comando[4];
         if (vfs_leer_archivo(nombre) != 0) {
             pantalla_cambiar_color(COLOR_ROJO_CLARO, COLOR_NEGRO);
@@ -101,7 +83,7 @@ static void procesar_comando(const char* comando) {
             pantalla_cambiar_color(COLOR_BLANCO, COLOR_NEGRO);
         }
     }
-    else if (comparar_n(comando, "write ", 6) == 0 && comando[6] != '\0') {
+    else if (kstrncmp(comando, "write ", 6) == 0 && comando[6] != '\0') {
         // Formato: write nombre contenido
         // Buscar el primer espacio después de "write " para separar nombre de contenido
         const char* args = &comando[6];

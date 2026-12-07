@@ -8,16 +8,6 @@ static pcb_t tabla_procesos[MAX_PROCESOS];
 static int contador_pid = 1;
 static int proceso_actual = -1; // -1 significa que la CPU está inactiva (Idle)
 
-// Función manual para copiar cadenas (reemplazo de strcpy)
-static void copiar_cadena(char* destino, const char* origen) {
-    int i = 0;
-    while (origen[i] != '\0' && i < 15) {
-        destino[i] = origen[i];
-        i++;
-    }
-    destino[i] = '\0';
-}
-
 // Inicializa la tabla vacía
 void planificador_inicializar() {
     for (int i = 0; i < MAX_PROCESOS; i++) {
@@ -33,7 +23,7 @@ int crear_proceso(const char* nombre) {
     for (int i = 0; i < MAX_PROCESOS; i++) {
         if (tabla_procesos[i].pid == 0) { // Slot libre encontrado
             tabla_procesos[i].pid = contador_pid++;
-            copiar_cadena(tabla_procesos[i].nombre, nombre);
+            kstrcpy(tabla_procesos[i].nombre, nombre, 16);
             tabla_procesos[i].estado = ESTADO_LISTO;
             tabla_procesos[i].tiempo_cpu = 0;
             return tabla_procesos[i].pid;
@@ -50,11 +40,11 @@ void listar_procesos() {
     
     for (int i = 0; i < MAX_PROCESOS; i++) {
         if (tabla_procesos[i].pid != 0) {
-            // Imprimir PID
-            char pid_str[4];
-            pid_str[0] = (tabla_procesos[i].pid % 10) + '0'; // Truco simple para un dígito
-            pid_str[1] = ' '; pid_str[2] = ' '; pid_str[3] = '\0';
+            // Imprimir PID sin truncar digitos para PID >= 10
+            char pid_str[12];
+            kitoa(tabla_procesos[i].pid, pid_str);
             pantalla_imprimir(pid_str);
+            pantalla_imprimir("  ");
             
             // Imprimir Nombre
             pantalla_imprimir(tabla_procesos[i].nombre);

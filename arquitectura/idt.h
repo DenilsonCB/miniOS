@@ -12,7 +12,7 @@ struct idt_entrada {
     uint16_t base_superior; // Parte alta de la dirección de la función
 } __attribute__((packed));
 
-// Puntero mágico para cargar la IDT en la CPU
+// Descriptor de registro IDTR de 48 bits (limite de 16 bits + base lineal de 32 bits)
 struct idt_puntero {
     uint16_t limite;
     uint32_t base;

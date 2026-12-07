@@ -1,10 +1,7 @@
 #ifndef PANTALLA_H
 #define PANTALLA_H
 
-// Tipos de datos básicos (ya que no tenemos <stdint.h> de Linux)
-typedef unsigned char uint8_t;
-typedef unsigned short uint16_t;
-typedef unsigned int uint32_t;
+#include "klibc.h"
 
 // Colores disponibles en modo VGA de texto
 enum vga_color {
