@@ -1,0 +1,1 @@
+// Estructura del Bloque de Control de Procesos (PID, estado, ráfaga)

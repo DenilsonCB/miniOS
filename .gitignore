@@ -1,0 +1,7 @@
+*.o
+*.bin
+*.elf
+*.iso
+*.log
+.DS_Store
+Thumbs.db
