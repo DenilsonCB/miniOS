@@ -1,5 +1,6 @@
 #include "syscall.h"
 #include "idt.h"
+#include "memoria.h"
 #include "../kernel/pantalla.h"
 #include "../kernel/teclado.h"
 #include "../kernel/timer.h"
@@ -38,8 +39,8 @@ uint32_t syscall_handler(registros_syscall_t* regs) {
             return 1;
 
         case SYS_MEMINFO:
-            pantalla_imprimir("[Syscall 0x80] Paginacion x86 activa (CR3/CR0).\n");
-            return 1;
+            memoria_mostrar_estado();
+            return memoria_marcos_libres();
 
         case SYS_YIELD:
             simular_planificacion_round_robin();
