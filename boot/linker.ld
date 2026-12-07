@@ -31,4 +31,9 @@ SECTIONS
         *(COMMON)
         *(.bss)
     }
+
+    /* Símbolo exportado al Kernel para delimitar el fin de la imagen estática en RAM */
+    . = ALIGN(4K);
+    _kernel_end = .;
 }
+

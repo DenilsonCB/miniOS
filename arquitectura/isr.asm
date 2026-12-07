@@ -17,3 +17,6 @@ teclado_isr_wrapper:
     
     ; Retorno de la interrupción (Interrupt Return - restaura EIP, CS, y EFLAGS)
     iretd
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+

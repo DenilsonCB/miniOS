@@ -13,3 +13,6 @@ idt_flush:
     
     ; Retorno al flujo de ejecución en C
     ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+

@@ -9,10 +9,12 @@ LD = ld
 # -m32: Compilar a 32-bits
 # -ffreestanding: Indica que estamos creando un SO (no hay bibliotecas estándar de C como <stdio.h>)
 # -fno-pie, -fno-stack-protector: Evita opciones de seguridad de Linux que rompen el Kernel
-CFLAGS = -m32 -ffreestanding -O2 -Wall -Wextra -fno-exceptions -fno-pie -fno-stack-protector
+CFLAGS = -m32 -ffreestanding -O2 -Wall -Wextra -Werror -fno-exceptions -fno-pie -fno-stack-protector
 ASMFLAGS = -f elf32
-# -m elf_i386: Enlazar formato ELF 32-bits
-LDFLAGS = -m elf_i386 -T boot/linker.ld -nostdlib
+# -m elf_i386: Enlazar formato ELF 32-bits; -z noexecstack evita pila ejecutable
+LDFLAGS = -m elf_i386 -z noexecstack -T boot/linker.ld -nostdlib
+
+.PHONY: all run clean
 
 # Archivos objeto a generar
 OBJS = boot.o gdt_flush.o isr.o gdt.o idt_flush.o idt.o puertos.o pic.o memoria.o teclado.o kernel.o pantalla.o planificador.o semaforo.o vfs.o shell.o

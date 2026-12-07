@@ -27,3 +27,6 @@ gdt_flush:
 flush_cs:
     ; Retorno al código C con los nuevos segmentos aplicados
     ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+
